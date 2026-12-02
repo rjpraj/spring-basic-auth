@@ -1,6 +1,9 @@
 package handson.java.spring.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,13 +17,35 @@ public class UserController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private JwtService jwtService;
+
     @GetMapping("/encodePassword")
-    public void saveUserWithEncodedPassword(@RequestParam String username, @RequestParam String password){
-        System.out.println("helllppooooooo");
+    public void saveUserWithEncodedPassword(@RequestParam String username,
+                                            @RequestParam String password,
+                                            @RequestParam String role){
+        System.out.println("helllooooooo");
         UserEntity userEntity = new UserEntity();
         userEntity.setUsername(username);
         userEntity.setPassword(passwordEncoder.encode(password));
         userEntity.setActive(true);
+        userEntity.setRole(role);
         userRepository.save(userEntity);
+    }
+
+    @PostMapping("/authenticate")
+    public String authenticate(@RequestBody AuthRequest authRequest){
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(authRequest.getUsername(),authRequest.getPassword())
+        );
+        if(authentication.isAuthenticated()){
+            String role = authentication.getAuthorities().iterator().next().getAuthority()
+                    .replace("ROLE_","");
+            return jwtService.generateToken(authRequest.getUsername(),role);
+        }
+        return null;
     }
 }

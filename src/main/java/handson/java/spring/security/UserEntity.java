@@ -55,4 +55,16 @@ public class UserEntity {
 
     @Column(name="is_active")
     private Boolean isActive;
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    @Column(name="role")
+    private String role;
+
 }
